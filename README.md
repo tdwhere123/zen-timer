@@ -20,7 +20,7 @@
 ./gradlew :app:assembleDebug
 ```
 
-干净克隆目前可能缺少构建脚本指向的根目录 `debug.keystore`。有合法调试签名材料时按既有配置使用；后续宜改成 Android Gradle 默认 debug 签名，并在干净克隆上验证。不要提交任何 keystore 或密码。正式 Android AAB 使用 `./gradlew :app:bundleRelease`，由发布环境提供 `KEYSTORE_PATH`、`STORE_PASSWORD` 和 `KEY_PASSWORD`；已有分发包升级时保留原 app ID 和签名关系。当前源码声明版本为 `3.0`（versionCode `3`），不表示已发布。
+干净克隆使用 Android Gradle 默认 debug 签名；如本地提供原 AI Studio `debug.keystore`，保留既有 debug 签名。不要提交任何 keystore 或密码。正式 Android AAB 使用 `./gradlew :app:bundleRelease`，由发布环境提供 `KEYSTORE_PATH`、`STORE_PASSWORD` 和 `KEY_PASSWORD`；已有分发包升级时保留原 app ID 和签名关系。当前源码声明版本为 `3.0`（versionCode `3`），不表示已发布。
 
 代码入口：`app/src/main/java/com/example/` 下的 `ui/`（界面和计时状态）、`audio/`（音源合成与播放）、`data/`（本地存储）。UI 文案见 `app/src/main/res/values/strings.xml`。
 
@@ -28,8 +28,14 @@
 
 在 [`ios/`](ios/README.md) 提供 SwiftUI 应用与锁屏实时活动扩展。用 Xcode 打开 `ios/ZenTimer.xcodeproj`，选择 ZenTimer scheme。最低 iOS 17。支持锁屏倒计时／正计时、暂停、继续、结束、法器提醒和真实背景音；系统权限与实机验收见 [iPhone 文档](ios/README.md)。这是开发版，不是已签名或已发布的 iOS 安装包。
 
+## 持续集成
+
+- **Android**：Linux + JDK 17，执行 lint、单测、APK 构建，上传仅用于测试的 debug APK。
+- **iPhone**：标准 macOS runner 执行 Swift 单测与模拟器编译，检查锁屏扩展已嵌入。模拟器编译不等于 iPhone 实机验证，也不产生可直接安装的签名包。
+- 两套流程按改动路径触发，互不占用对方 runner；都可在 Actions 手动运行。
+
 ## 发版前检查
 
-- **工程：** 从干净克隆验证 Android 测试、签名 AAB 和安装。核对现有 AI Studio 占位配置（包括 `metadata.json` 的 Gemini 能力与 `.env.example`），确认无运行依赖再清理；不要以模板中的声明充当隐私披露。
+- **工程：** CI 从干净检出执行 Android lint、单测与 debug APK 打包；正式签名 AAB 与实机安装另验。核对现有 AI Studio 占位配置（包括 `metadata.json` 的 Gemini 能力与 `.env.example`），确认无运行依赖再清理；不要以模板中的声明充当隐私披露。
 - **素材与隐私：** 清点字体、插画、图标、默认音色的来源与分发许可，随包保留所需许可；仓库目前没有项目许可证，不默认授予开源许可。明确随笔和导入音频的留存、删除与系统备份策略；核查实际 SDK/网络行为后再填写商店隐私信息。
 - **商店材料：** 准备正式图标、实机截图、简介、支持渠道和公开隐私政策。用合规 Xcode 签名并上传 TestFlight，再提交审核；构建前检查 [Apple 当期上传要求](https://developer.apple.com/support/upcoming-requirements/)。
