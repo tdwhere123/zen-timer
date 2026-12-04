@@ -57,7 +57,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Build and verify the unsigned release variant
-        run: ./gradlew --no-daemon --stacktrace -PzenUnsignedRelease :app:lintRelease :app:testReleaseUnitTest :app:assembleRelease
+        run: ./gradlew --no-daemon --stacktrace -PzenUnsignedRelease :app:lintRelease :app:assembleRelease
       - name: Upload unsigned release input for offline signing
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -74,6 +74,5 @@ jobs:
           path: |
             app/build/reports/tests/testDebugUnitTest/
             app/build/reports/lint-results-*.*
-            app/build/reports/tests/testReleaseUnitTest/
           if-no-files-found: ignore
           retention-days: 7
