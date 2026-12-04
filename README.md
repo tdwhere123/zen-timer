@@ -4,6 +4,8 @@
 
 当前仓库为 **Android 源码**（Kotlin + Jetpack Compose）；iPhone 版是移植计划，尚无安装包或商店链接。
 
+Android 安装包在 [GitHub Releases](https://github.com/tdwhere123/zen-timer/releases) 发布。公开发行包与旧 AI Studio 试装版使用不同的应用 ID，不能覆盖升级或迁移旧数据，可以并存。
+
 ## 现在有哪些功能
 
 - 倒计时和自由正计时；可设置入座缓冲、阶段报时，支持暂停、继续和提前结束。
@@ -13,14 +15,14 @@
 
 ## 构建 Android
 
-用支持项目 Gradle 插件的 Android Studio 打开仓库根目录。Gradle 使用 JDK 17、项目自带的 Wrapper（9.3.1）；安装 Android SDK 36.1。当前最低 Android API 24，target API 36。Windows 可用 Git Bash 从根目录运行 Wrapper；仓库目前没有 `gradlew.bat`。
+用支持项目 Gradle 插件的 Android Studio 打开仓库根目录。Gradle 和测试使用 JDK 21、项目自带的 Wrapper（9.3.1）；安装 Android SDK 36.1。当前最低 Android API 24，target API 36。Windows 可用 Git Bash 从根目录运行 Wrapper；仓库目前没有 `gradlew.bat`。
 
 ```bash
 ./gradlew :app:testDebugUnitTest
 ./gradlew :app:assembleDebug
 ```
 
-干净克隆目前可能缺少构建脚本指向的根目录 `debug.keystore`。有合法调试签名材料时按既有配置使用；后续宜改成 Android Gradle 默认 debug 签名，并在干净克隆上验证。不要提交任何 keystore 或密码。正式 Android AAB 使用 `./gradlew :app:bundleRelease`，由发布环境提供 `KEYSTORE_PATH`、`STORE_PASSWORD` 和 `KEY_PASSWORD`；已有分发包升级时保留原 app ID 和签名关系。当前源码声明版本为 `3.0`（versionCode `3`），不表示已发布。
+干净克隆使用 Android Gradle 默认调试签名。向公众发行的 APK 使用独立发布签名；调试包不用于分发。用 `./gradlew -PzenUnsignedRelease :app:assembleRelease` 生成待签名包，随后使用 `apksigner` 签名并验证。不要提交 keystore 或密码。正式 AAB 使用 `./gradlew :app:bundleRelease`，由受控的发布环境提供 `KEYSTORE_PATH`、`STORE_PASSWORD` 和 `KEY_PASSWORD`。每次升级应保留分发渠道的原 app ID 和签名，并递增 versionCode。
 
 代码入口：`app/src/main/java/com/example/` 下的 `ui/`（界面和计时状态）、`audio/`（音源合成与播放）、`data/`（本地存储）。UI 文案见 `app/src/main/res/values/strings.xml`。
 

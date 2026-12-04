@@ -16,3 +16,8 @@
 local.properties
 .env
 debug.keystore
+
+# Private Android signing material must never enter source control.
+*.jks
+*.keystore
+*.p12
