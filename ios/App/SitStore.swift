@@ -287,7 +287,8 @@ import UserNotifications
         let oldDates = Dictionary(uniqueKeysWithValues: pending.map {
             ($0.identifier, ($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate())
         })
-        // Schedule the final cue first so an immediate lock does not leave it behind a long batch.\n        for cue in desired.filter({ $0.cue == .end }) + desired.filter({ $0.cue != .end }) {
+        // Schedule the final cue first so an immediate lock does not leave it behind a long batch.
+        for cue in desired.filter({ $0.cue == .end }) + desired.filter({ $0.cue != .end }) {
             guard !Task.isCancelled else { return }
             let key = "zen." + cue.id
             // Resume can reuse an ID at a different time. Adding the same ID replaces its old timestamp.
