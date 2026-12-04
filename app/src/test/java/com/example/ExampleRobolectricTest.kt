@@ -1,0 +1,143 @@
+package com.example
+
+import android.content.Context
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.test.core.app.ApplicationProvider
+import com.example.audio.ZenAudioSynthesizer
+import com.example.data.BuddhistCalendarHelper
+import com.example.data.BuiltInSounds
+import com.example.ui.ZenApp
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.File
+import java.util.Calendar
+import kotlin.math.abs
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+class ExampleRobolectricTest {
+
+    @get:Rule
+    val composeTestRule = createComposeRule()
+
+    @Test
+    fun `read app name from context`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val appName = context.getString(R.string.app_name)
+        assertEquals("一念禅修", appName)
+    }
+
+    @Test
+    fun `built-in ritual acoustics synthesize Wooden Fish Three Strikes and Yinqing without white noise`() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val synthesizer = ZenAudioSynthesizer(context)
+        synthesizer.ensureBuiltInSoundsReady()
+
+        val wf3Path = synthesizer.getBuiltInFilePath(BuiltInSounds.ID_WOODEN_FISH_3)
+        val wf1Path = synthesizer.getBuiltInFilePath(BuiltInSounds.ID_WOODEN_FISH_1)
+        val yinqingPath = synthesizer.getBuiltInFilePath(BuiltInSounds.ID_YINQING)
+        val bowlPath = synthesizer.getBuiltInFilePath(BuiltInSounds.ID_SINGING_BOWL)
+
+        assertTrue(wf3Path != null && File(wf3Path).exists() && File(wf3Path).length() > 1000L)
+        assertTrue(wf1Path != null && File(wf1Path).exists() && File(wf1Path).length() > 1000L)
+        assertTrue(yinqingPath != null && File(yinqingPath).exists() && File(yinqingPath).length() > 1000L)
+        assertTrue(bowlPath != null && File(bowlPath).exists() && File(bowlPath).length() > 1000L)
+        assertNull(synthesizer.getBuiltInFilePath("builtin_bamboo_rain"))
+    }
+
+    @Test
+    fun `offline Buddhist calendar computes selective 2-char holy labels, Ten Zhai, and lookahead banner`() {
+        val laba = BuddhistCalendarHelper.getDayInfo(2026, Calendar.JANUARY, 26)
+        assertEquals(2570, laba.buddhistEraYear)
+        assertEquals("成道", laba.selectiveCellLabel)
+        assertTrue(laba.isTenZhaiDay)
+
+        val ordinary = BuddhistCalendarHelper.getDayInfo(2026, Calendar.JANUARY, 20)
+        assertNull(ordinary.selectiveCellLabel)
+
+        val banner = BuddhistCalendarHelper.getTodayObservanceBanner(2026, Calendar.JANUARY, 26)
+        assertTrue(banner.contains("佛历 2570 年"))
+    }
+
+    @Test
+    fun `centered top navigation, enso home stage, and start-end bell roles work`() {
+        composeTestRule.setContent {
+            ZenApp()
+        }
+        composeTestRule.waitForIdle()
+
+        // Verify top navigation tabs (静坐 & 记录) sit dead-center on the horizontal axis
+        val rootBounds = composeTestRule.onRoot().fetchSemanticsNode().boundsInRoot
+        val hallBounds = composeTestRule.onNodeWithTag("nav_tab_hall").fetchSemanticsNode().boundsInRoot
+        val journalBounds = composeTestRule.onNodeWithTag("nav_tab_journal").fetchSemanticsNode().boundsInRoot
+        val navGroupCenter = (hallBounds.left + journalBounds.right) / 2f
+        val screenCenter = rootBounds.width / 2f
+        assertTrue("Top tabs should be horizontally centered", abs(navGroupCenter - screenCenter) < 6f)
+
+        // Enso vessel + horizontal vernier ruler + center tap toggles Countdown <-> Free Sit
+        composeTestRule.onNodeWithTag("zen_enso_vessel").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("zen_vernier_time_ruler").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("target_duration_display", useUnmergedTree = true).assertIsDisplayed()
+
+        composeTestRule.onNodeWithTag("center_mode_toggle_target").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("stopwatch_infinity_display", useUnmergedTree = true).assertIsDisplayed()
+
+        composeTestRule.onNodeWithTag("center_mode_toggle_target").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("target_duration_display", useUnmergedTree = true).assertIsDisplayed()
+
+        // Open ritual & audio drawer and verify separate start/end bell role toggles
+        composeTestRule.onNodeWithTag("open_audio_drawer_button").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("import_audio_primary_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("audio_tab_bell").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("bell_role_start").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("bell_role_end").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("import_bell_button").assertIsDisplayed()
+    }
+
+    @Test
+    fun `records tab supports Buddhist calendar, writing calendar reflection notes, and preferences`() {
+        composeTestRule.setContent {
+            ZenApp()
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("nav_tab_journal").performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("stat_total_minutes_card").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("today_observance_banner").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("monthly_calendar_card").assertIsDisplayed()
+
+        // Write a reflection note directly into the selected calendar date
+        composeTestRule.onNodeWithTag("add_calendar_note_button").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("calendar_note_input").performTextInput("呼吸绵密，妄念自歇。")
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("save_calendar_note_button").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("呼吸绵密，妄念自歇。").assertIsDisplayed()
+
+        composeTestRule.onNodeWithTag("open_preferences_button").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("setting_buddhist_calendar_switch").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("theme_option_dark").performClick()
+        composeTestRule.waitForIdle()
+    }
+}
