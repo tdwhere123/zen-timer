@@ -3,10 +3,14 @@ on:
   pull_request:
     paths: ['ios/**', '.github/workflows/ios.yml']
   push:
+    branches: [main]
     paths: ['ios/**', '.github/workflows/ios.yml']
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   simulator-build:
     runs-on: macos-15
