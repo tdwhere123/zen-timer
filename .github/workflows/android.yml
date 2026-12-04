@@ -33,16 +33,16 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Select Java 17 and verify Android SDK
+      - name: Select Java 21 and verify Android SDK
         run: |
-          test -x "$JAVA_HOME_17_X64/bin/java"
-          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
-          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          test -x "$JAVA_HOME_21_X64/bin/java"
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
           sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           if [[ ! -f "$sdk/platforms/android-36.1/android.jar" || ! -x "$sdk/build-tools/36.0.0/aapt2" ]]; then
             manager="$(find "$sdk/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -n 1)"
             test -x "$manager"
-            JAVA_HOME="$JAVA_HOME_17_X64" "$manager" --sdk_root="$sdk" --install "platforms;android-36.1" "build-tools;36.0.0"
+            JAVA_HOME="$JAVA_HOME_21_X64" "$manager" --sdk_root="$sdk" --install "platforms;android-36.1" "build-tools;36.0.0"
           fi
           test -f "$sdk/platforms/android-36.1/android.jar"
           test -x "$sdk/build-tools/36.0.0/aapt2"

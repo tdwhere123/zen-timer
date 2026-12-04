@@ -13,7 +13,7 @@
 
 ## 构建 Android
 
-用支持项目 Gradle 插件的 Android Studio 打开仓库根目录。Gradle 使用 JDK 17、项目自带的 Wrapper（9.3.1）；安装 Android SDK 36.1。当前最低 Android API 24，target API 36。Windows 可用 Git Bash 从根目录运行 Wrapper；仓库目前没有 `gradlew.bat`。
+用支持项目 Gradle 插件的 Android Studio 打开仓库根目录。Gradle 使用 JDK 21（Android 16 的 Robolectric 测试需要 Java 21）、项目自带的 Wrapper（9.3.1）；安装 Android SDK 36.1。当前最低 Android API 24，target API 36。Windows 可用 Git Bash 从根目录运行 Wrapper；仓库目前没有 `gradlew.bat`。
 
 ```bash
 ./gradlew :app:testDebugUnitTest
@@ -30,7 +30,7 @@
 
 ## 持续集成
 
-- **Android**：Linux + JDK 17，执行 lint、单测、APK 构建，上传仅用于测试的 debug APK。
+- **Android**：Linux + JDK 21，执行 lint、单测、APK 构建，上传仅用于测试的 debug APK。
 - **iPhone**：标准 macOS runner 执行 Swift 单测与模拟器编译，检查锁屏扩展已嵌入。模拟器编译不等于 iPhone 实机验证，也不产生可直接安装的签名包。
 - 两套流程按改动路径触发，互不占用对方 runner；都可在 Actions 手动运行。
 
