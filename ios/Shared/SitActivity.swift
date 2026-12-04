@@ -27,7 +27,7 @@ struct ToggleSitIntent: LiveActivityIntent {
     }
     @MainActor func perform() async throws -> some IntentResult {
         #if !ZEN_WIDGET
-        if let id = UUID(uuidString: sitID) { await SitStore.shared.setPaused(!shouldResume, id: id) }
+        if let id = UUID(uuidString: sitID) { await SitStore.shared.toggle(id: id, shouldResume: shouldResume) }
         #endif
         return .result()
     }
