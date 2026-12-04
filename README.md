@@ -24,19 +24,12 @@
 
 代码入口：`app/src/main/java/com/example/` 下的 `ui/`（界面和计时状态）、`audio/`（音源合成与播放）、`data/`（本地存储）。UI 文案见 `app/src/main/res/values/strings.xml`。
 
-## iPhone 版怎么做
+## 原生 iPhone 版（开发中）
 
-建议在同仓增设 `ios/`，用 **SwiftUI** 做原生 iPhone 版，Android 暂不重构。复用页面布局、中文文案、色彩、音色和功能规则，先核清素材授权；不直接照搬 Android 的 ViewModel、MediaPlayer 或 Room。暂以 iOS 17 为部署下限，上传用当时满足 Apple 要求的 Xcode/SDK，两者分别设置。
-
-1. **先打通静坐主线。** 做「静坐／记录」两页。用独立 Swift 计时状态机处理调息、静坐、暂停和结束。开座冻结本次设置；前台显示按经过时间计算，不靠定时器每秒减一。保存可恢复的会话快照及结束时间；用可替换时钟测暂停、锁屏回来、结束一次和跨日。SwiftData 存会话与随笔，草稿和设置留本机。
-2. **把锁屏报时和音频分开。** 前台用 AVFoundation 播放开座、阶段和收座法器；确实播放引导或环境音时，才使用播放类音频会话与后台音频能力。无背景音时不靠静音音轨保活；倒计时结束交给系统本地通知。请求权限前说明用途，暂停、提前结束、放弃时取消旧通知，继续时重排；回到前台时对账，避免同一时点通知与应用各响一次。专注模式、静音和权限会影响提示，不承诺必响；未授权时明确显示「锁屏可能没有声音」。自由正计时的后台阶段报时比固定截止时间复杂，未真机验证前不列为首版承诺。
-3. **再加自定义音频。** 用系统「文件」选择器导入，复制到应用沙盒；导入时校验格式、时长、失败提示，通话和耳机拔插单独测试。自定义引导音不会自动成为通知声音，首版锁屏提醒可先用内置短声；后续如允许自定义通知声，需符合 Apple 的 [通知声音格式、位置与时长要求](https://developer.apple.com/documentation/usernotifications/unnotificationsound)。佛历扩展、Apple Watch、云同步和跨平台历史迁移留到后面。
-
-**第一道真机验收：** 设一个短倒计时，不播放背景音，锁屏等到结束；解锁后只出现一次完成回执，保存一笔随笔后杀掉 App 再开仍可查。再测通知拒绝、暂停跨过原截止时间、结束后重新开座，以及播放引导音时接电话。模拟器跑通不能代替这些验证。相关 Apple 文档：[本地通知](https://developer.apple.com/documentation/usernotifications/scheduling-a-notification-locally-from-your-app) · [审核规则：后台服务与隐私](https://developer.apple.com/app-store/review/guidelines/)。
+在 [`ios/`](ios/README.md) 提供 SwiftUI 应用与锁屏实时活动扩展。用 Xcode 打开 `ios/ZenTimer.xcodeproj`，选择 ZenTimer scheme。最低 iOS 17。支持锁屏倒计时／正计时、暂停、继续、结束、法器提醒和真实背景音；系统权限与实机验收见 [iPhone 文档](ios/README.md)。这是开发版，不是已签名或已发布的 iOS 安装包。
 
 ## 发版前检查
 
 - **工程：** 从干净克隆验证 Android 测试、签名 AAB 和安装。核对现有 AI Studio 占位配置（包括 `metadata.json` 的 Gemini 能力与 `.env.example`），确认无运行依赖再清理；不要以模板中的声明充当隐私披露。
 - **素材与隐私：** 清点字体、插画、图标、默认音色的来源与分发许可，随包保留所需许可；仓库目前没有项目许可证，不默认授予开源许可。明确随笔和导入音频的留存、删除与系统备份策略；核查实际 SDK/网络行为后再填写商店隐私信息。
 - **商店材料：** 准备正式图标、实机截图、简介、支持渠道和公开隐私政策。用合规 Xcode 签名并上传 TestFlight，再提交审核；构建前检查 [Apple 当期上传要求](https://developer.apple.com/support/upcoming-requirements/)。
-- **仓库识别：** 仓库目前名为 `-`，对外发版前可考虑用 `zen-timer`。建议 About：`离线静坐计时器，支持调息、法器报时、自定义音频和修习日历。` 关于“离线”的对外声明仍以最终发布构建验证为准。
